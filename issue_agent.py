@@ -65,6 +65,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -277,8 +278,24 @@ def chat(messages, with_tools=True):
         payload["tools"] = TOOLS
         payload["tool_choice"] = "auto"
     headers = {"Authorization": f"Bearer {key}"} if key else {}
-    resp = http_json(f"{base}/chat/completions", payload, headers)
-    return resp["choices"][0]["message"]
+
+    # Retry on temporary errors (429 rate limit, 5xx overload) with backoff.
+    # If LLM_FALLBACK_MODEL is set, switch to it after the first 2 failures.
+    fallback = os.environ.get("LLM_FALLBACK_MODEL")
+    delays = [5, 10, 20, 40, 60]
+    for attempt in range(len(delays) + 1):
+        try:
+            resp = http_json(f"{base}/chat/completions", payload, headers)
+            return resp["choices"][0]["message"]
+        except RuntimeError as exc:
+            temporary = any(f"HTTP {c} " in str(exc) for c in (429, 500, 502, 503, 504))
+            if not temporary or attempt == len(delays):
+                raise
+            if fallback and attempt == 1:
+                payload["model"] = fallback
+                print(f"Switching to fallback model {fallback}", file=sys.stderr)
+            print(f"Temporary error, retrying in {delays[attempt]}s...", file=sys.stderr)
+            time.sleep(delays[attempt])
 
 
 # ----------------------------------------------------------------------------
