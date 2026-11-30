@@ -5,6 +5,7 @@ on:
 permissions:
   issues: write
   contents: read
+  models: read
 jobs:
   suggest:
     runs-on: ubuntu-latest
@@ -15,8 +16,7 @@ jobs:
       - run: python issue_agent.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          LLM_PROVIDER: gemini
-          LLM_MODEL: gemini-2.5-flash
-          LLM_FALLBACK_MODEL: gemini-3.8-flash
-          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_PROVIDER: github
+          LLM_MODEL: openai/gpt-4.1
+          LLM_API_KEY: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
