@@ -16,6 +16,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LLM_PROVIDER: gemini
-          LLM_MODEL: gemini-3.8-flash
+          LLM_MODEL: gemini-2.5-flash
+          LLM_FALLBACK_MODEL: gemini-3.8-flash
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
